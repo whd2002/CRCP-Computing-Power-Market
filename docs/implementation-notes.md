@@ -12,7 +12,7 @@ The code is an implementation draft derived from the supplied manuscript, not th
 2. **Bounds:** real reserves limit exchanges; virtual reserves cannot be withdrawn. The code checks real reserve availability rather than clipping a computed price after an infeasible trade.
 3. **Boundary text:** the prose before (17) associates zero real M-Tokens with the upper price, while the reserve formulas associate that state with the lower price. Implementation follows equations (10), (14), (15), and (18).
 4. **Settlement units:** the manuscript describes a refund of `C_return + F_return` C-Tokens even though fees are M-Tokens. Code returns unsold C-Tokens and monetary fee refunds in their respective units.
-5. **LP delivery:** LP reserves contribute depth. Anonymous LP service is not directly scheduled without a corresponding explicit seller offer. The high-level trace loader aggregates LP deposits by pool; the pool class supports individually named LPs.
+5. **LP delivery:** LP reserves contribute depth. Anonymous LP service is not directly scheduled without a corresponding explicit seller offer. Named LP contributions can be supplied to CRCP and are accounted for individually throughout initialization and finalization. Without named contributions, one aggregate LP per pool is used.
 6. **Atomic orders:** requests are matched to a single seller, without splitting across providers. Seller orders that exceed pool monetary capacity are rejected in full. No extra liquidity is silently minted to accept them.
 7. **External fallback:** unmatched demand is counted as cloud demand at the local upper price. This is an accounting outcome; cloud billing and end-user credit are outside the simulation.
 
@@ -27,7 +27,7 @@ The manuscript's statements about unique dominant strategies are theoretical cla
 - Completion is completed **C-Token volume / total requested C-Token volume**, including external fallback demand in the denominator; it is not a count of accepted orders.
 - HHI uses squared **normalized market shares**, separately for buyers and sellers. Equation (47) displays volumes without an explicit denominator even though the prose defines market shares. Raw HHI values are returned; displayed paper-normalized HHI needs a supplied reference constant.
 - Buyer utility uses the buyer's local cloud price as its fallback benchmark. Equation (37)'s indices can also be read as the destination pool price; this choice is exposed here.
-- Seller utility includes realized proceeds net of seller fees minus the acquisition-price value of sold service. In ordinary honest traces, shortfall penalties are zero. The high-level trade-based aggregate does not include penalties of sellers with zero matched trades; use the settlement ledger for such strategic-deviation studies.
+- Seller utility includes realized proceeds net of seller fees minus the acquisition-price value of sold service. In ordinary honest traces, shortfall penalties are zero. Unmatched seller penalties and DAM compensation liabilities are retained as utility adjustments and included in experiment summaries, even when a seller has no completed trade.
 - Runtime outputs include per-buyer processing and end-to-end amortized slot cost. Baseline price optimization and pool initialization are included only in the latter. Comparing only buyer-loop times would omit important work.
 
 ## Figure-specific assumptions
@@ -42,7 +42,19 @@ The manuscript's statements about unique dominant strategies are theoretical cla
 
 ## Baseline fidelity
 
-GTA and CTF are architecture-level adaptations supported by confirmed metadata and abstracts. DAM is informed by the accessible source algorithm text but simplifies original bids, stochastic risk constraints, compensation, and contract execution. None is official author code. CTF requires a checkpoint trained against the same state/action conventions; untrained random weights are never silently substituted. Full-text availability and code-search evidence are recorded in [baseline research](baselines.md).
+GTA and CTF are architecture-level adaptations supported by confirmed metadata and abstracts. DAM is informed by the accessible source algorithm text. Pair-specific bids, seller availability, conditional buyer failure, and compensation accounting are now implemented, but its risk distribution and compensation rule remain explicit adaptations rather than recovered original parameters. None is official author code. CTF requires a checkpoint trained against the same state/action conventions; untrained random weights are never silently substituted. Full-text availability and code-search evidence are recorded in [baseline research](baselines.md).
+
+## Expanded method execution
+
+CRCP now runs separate initialization, seller submission, buyer routing, and finalization phases. Every real-asset movement has paired account entries; virtual reserves are excluded. Sparse routing indexes avoid scanning disconnected seller pairs, and same-pool quotes are reused within a buyer decision. Seller receipts preserve original terms for proportional reversals. Shortfall liabilities can produce negative seller monetary balances; these are recorded obligations, not a modeled collateral-enforcement system. Counterfactual replay is a separate explicitly invoked analysis and is not run by default.
+
+GTA records sampled unilateral regret in addition to price changes and stops separately on stationarity, cycles, or iteration limits. Adaptive grid refinement and affordability breakpoints improve the search without claiming a continuous Nash-equilibrium certificate. Warm starts are opt-in, so an hourly experiment does not silently inherit previous prices.
+
+DAM partitions incompatible GPU classes before sorting participants. It uses the same attendance and capacity realizations for every candidate overbooking rate. Conditional failure probabilities refer to attended buyers; realized execution uses the supplied trace, not a fresh simulated population. Contracts failing IR, affordability, or per-contract nonnegative margin are excluded. Capacity defaults incur configurable compensation; no-show handling is exposed by the contract book but not applied to absent participants that do not appear in the slot schema.
+
+CTF supports raw and monotone-envelope contract decoders. New checkpoints use full contract payments and reserve the entire chosen allocation; only requested service counts toward completed demand. Extra reserved service appears in the audit log. Legacy checkpoints retain an explicitly labeled unit-price mode. Type values can be supplied per buyer; otherwise the buyer bid is used as the adapter's type proxy. The preference score compares feasible sellers after within-menu type-utility maximization. These demand restrictions and cross-provider choices are additional modeling assumptions beyond unconstrained contract self-selection.
+
+The trace-conditioned CTF learning environment is a finite-horizon decision model with exogenous next states. It is not a physical GPU scheduler or a general online market simulator. Online training means collecting policy experience from supplied chronological states. Resume restores model, target, optimizer, and update state; it starts a fresh replay buffer and is not a bitwise continuation of prior random-number streams.
 
 ## Computational limits
 
