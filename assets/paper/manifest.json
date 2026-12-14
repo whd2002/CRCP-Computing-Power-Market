@@ -1,0 +1,149 @@
+{
+  "source_pdf_sha256": "4d09c59f23a4d251d9a69872986e0b36a006446551fd67a9ff7ae095fb20e9fb",
+  "transformation": "PDF rasterization and crop only; no redrawing or generated data",
+  "figures": [
+    {
+      "figure": 1,
+      "page": 1,
+      "crop_points": [
+        310,
+        174,
+        565,
+        337
+      ],
+      "file": "fig-01.png",
+      "sha256": "87b642087757c9d30442582b783eb02ab2d675a370b597f863d9f0954a484f03",
+      "source": "original-paper-crop"
+    },
+    {
+      "figure": 2,
+      "page": 4,
+      "crop_points": [
+        47,
+        46,
+        302,
+        260
+      ],
+      "file": "fig-02.png",
+      "sha256": "692fa7c6b8e772edcc2dc78320354e9151964689f34a84e432aa3bd62a3c8333",
+      "source": "original-paper-crop"
+    },
+    {
+      "figure": 3,
+      "page": 4,
+      "crop_points": [
+        310,
+        46,
+        565,
+        260
+      ],
+      "file": "fig-03.png",
+      "sha256": "e7a5e3c3c5fd0e8dd6d185e62ad8199ad29fb825cd40eae7f94fc872d85766a8",
+      "source": "original-paper-crop"
+    },
+    {
+      "figure": 4,
+      "page": 5,
+      "crop_points": [
+        47,
+        46,
+        302,
+        200
+      ],
+      "file": "fig-04.png",
+      "sha256": "1d640676862b6e01668af20ed6f3ce2e4aaf11b63a054b111036f859d9acea80",
+      "source": "original-paper-crop"
+    },
+    {
+      "figure": 5,
+      "page": 6,
+      "crop_points": [
+        47,
+        46,
+        565,
+        305
+      ],
+      "file": "fig-05.png",
+      "sha256": "1dc3800edce14f51a078031b53c1e5bcb622ddc53d707bb1ae2a0b303b0c7dc5",
+      "source": "original-paper-crop"
+    },
+    {
+      "figure": 6,
+      "page": 8,
+      "crop_points": [
+        47,
+        46,
+        302,
+        186
+      ],
+      "file": "fig-06.png",
+      "sha256": "d384691d30e0673fa3f52d90d1867376d18778b16db30fb69c451bb3f1380df8",
+      "source": "original-paper-crop"
+    },
+    {
+      "figure": 7,
+      "page": 9,
+      "crop_points": [
+        47,
+        46,
+        302,
+        246
+      ],
+      "file": "fig-07.png",
+      "sha256": "6f1df5a76366b1c0c429e9bba1904c81ce3e60b7a1917c5a1c2815f46c634412",
+      "source": "original-paper-crop"
+    },
+    {
+      "figure": 8,
+      "page": 12,
+      "crop_points": [
+        47,
+        46,
+        565,
+        183
+      ],
+      "file": "fig-08.png",
+      "sha256": "9de7adf0f319d694eef70667d56595b58e5bd4336555edef86fe918372121a85",
+      "source": "original-paper-crop"
+    },
+    {
+      "figure": 9,
+      "page": 12,
+      "crop_points": [
+        47,
+        187,
+        565,
+        323
+      ],
+      "file": "fig-09.png",
+      "sha256": "1224d9d0f310cc10e57a5db1d67f2feda1009ae215b808164923d0ad92cd01df",
+      "source": "original-paper-crop"
+    },
+    {
+      "figure": 10,
+      "page": 13,
+      "crop_points": [
+        47,
+        46,
+        565,
+        183
+      ],
+      "file": "fig-10.png",
+      "sha256": "5f3d99c0e325f0a09ce5f0d97c64e351325ac4d103e1361bdea57ddcd134f7b9",
+      "source": "original-paper-crop"
+    },
+    {
+      "figure": 11,
+      "page": 13,
+      "crop_points": [
+        47,
+        187,
+        565,
+        323
+      ],
+      "file": "fig-11.png",
+      "sha256": "25735b26e342ee0ccd9b6c12670c478b077cd2a87aa4bd48f836112f8cbd2fb8",
+      "source": "original-paper-crop"
+    }
+  ]
+}
