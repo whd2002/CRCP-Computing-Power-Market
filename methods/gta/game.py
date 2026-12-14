@@ -1,6 +1,7 @@
 from collections import defaultdict
 from dataclasses import dataclass
 import numpy as np
+from .response import score_switching_prices, response_summary
 
 
 @dataclass
@@ -13,6 +14,7 @@ class GameConfig:
     damping: float = 1.0
     seed: int = 2026
     randomized_updates: bool = False
+    score_breakpoints: bool = True
 
     def __post_init__(self):
         if self.grid_size < 3 or self.max_rounds < 1 or self.refinement_levels < 0:
@@ -42,8 +44,16 @@ class PricingGame:
                                   slot.bounds[seller.region, seller.gpu][1])
                        for identity, seller in self.sellers.items()}
         self.evaluations = 0
+        self.cache_hits = 0
+        self.allocation_cache = {}
+        self.seller_order = tuple(sorted(self.sellers))
 
     def allocate(self, prices):
+        key = tuple(float(prices[identity]) for identity in self.seller_order)
+        cached = self.allocation_cache.get(key)
+        if cached is not None:
+            self.cache_hits += 1
+            return cached[0].copy(), cached[1].copy()
         capacity = {identity: min(seller.quantity, seller.available) for identity, seller in self.sellers.items()}
         assignment, volumes = {}, defaultdict(float)
         for buyer in self.slot.buyers:
@@ -58,6 +68,9 @@ class PricingGame:
                 volumes[identity] += buyer.quantity
                 assignment[buyer.identity] = identity
         self.evaluations += 1
+        if len(self.allocation_cache) >= 256:
+            self.allocation_cache.pop(next(iter(self.allocation_cache)))
+        self.allocation_cache[key] = (assignment.copy(), dict(volumes))
         return assignment, dict(volumes)
 
     def payoff(self, identity, prices):
@@ -79,6 +92,7 @@ class BestResponseSolver:
         self.random = np.random.default_rng(config.seed)
         self.history = []
         self.regrets = {}
+        self.responses = {}
 
     def best_response(self, identity, prices):
         lower, upper = self.game.bounds[identity]
@@ -91,14 +105,22 @@ class BestResponseSolver:
         candidates = set(np.linspace(lower, upper, self.config.grid_size))
         candidates.add(original)
         candidates.update(value for value in self.game.breakpoints(identity) if lower <= value <= upper)
+        if self.config.score_breakpoints:
+            candidates.update(score_switching_prices(self.game, identity, prices))
+        observations = {original: baseline}
         for level in range(self.config.refinement_levels + 1):
             for candidate in sorted(candidates):
                 trial[identity] = float(candidate)
-                payoff = self.game.payoff(identity, trial)
+                if candidate in observations:
+                    payoff = observations[candidate]
+                else:
+                    payoff = self.game.payoff(identity, trial)
+                    observations[float(candidate)] = payoff
                 if payoff > best_payoff + 1e-10:
                     best_price, best_payoff = float(candidate), payoff
             width = (upper - lower) / (self.config.grid_size - 1) ** (level + 1)
             candidates = set(np.linspace(max(lower, best_price - width), min(upper, best_price + width), self.config.grid_size))
+        self.responses[identity] = response_summary(identity, original, observations, baseline)
         return best_price, best_payoff, max(0.0, best_payoff - baseline)
 
     def solve(self, initial=None):
@@ -124,7 +146,7 @@ class BestResponseSolver:
             self.history.append({'time': self.game.slot.time, 'round': round_number + 1,
                                   'maximum_price_change': maximum_change, 'maximum_sampled_regret': maximum_regret,
                                   'provider_profit': profit, 'matched_buyers': len(assignment),
-                                  'allocation_evaluations': self.game.evaluations})
+                                  'allocation_evaluations': self.game.evaluations, 'cache_hits': self.game.cache_hits})
             if maximum_change <= self.config.price_tolerance and maximum_regret <= self.config.regret_tolerance:
                 termination = 'sampled_best_response_stationary'
                 break
