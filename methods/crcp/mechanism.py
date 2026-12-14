@@ -5,6 +5,7 @@ from .pool import Pool
 from .economics import shortfall_penalty, lp_utility
 from .ledger import Ledger, SellerReceipt
 from .routing import Router
+from .liquidity_analysis import pool_exposure, lp_position
 
 
 class CRCP:
@@ -40,7 +41,7 @@ class CRCP:
         self.slot = slot
         self.ledger = Ledger(slot.time)
         self.receipts, self.deposits, self.seller_utilities, self.buyer_utilities = {}, {}, {}, {}
-        self.lp_utilities, self.rejected_sellers = {}, []
+        self.lp_utilities, self.rejected_sellers, self.lp_positions = {}, [], []
         self.pools = {key: Pool(*bounds, fee=self.fee) for key, bounds in slot.bounds.items()}
         for buyer in slot.buyers:
             self.ledger.fund(f'buyer:{buyer.identity}', 'M', buyer.budget)
@@ -156,12 +157,16 @@ class CRCP:
                 self.ledger.transfer(account, lp_account, 'M', final_m,
                                      'finalization', 'LP monetary distribution', identity)
                 self.lp_utilities[key, identity] = lp_utility(lower, *self.deposits[key][identity], final_c, final_m)
+                self.lp_positions.append(dict(lp_position(lower, *self.deposits[key][identity], final_c, final_m),
+                                              time=self.slot.time, region=key[0], gpu=key[1], provider=identity))
 
     def run(self, slot):
         started = perf_counter()
         self.initialize(slot)
         self.submit_sellers()
         trades = self.process_buyers()
+        exposure = [dict(pool_exposure(pool), time=slot.time, region=key[0], gpu=key[1])
+                    for key, pool in self.pools.items()]
         for key, pool in self.pools.items():
             for multiplier in [0.1, 0.5, 1.5, 2.0]:
                 self.attack_log.append({'time': slot.time, 'region': key[0], 'gpu': key[1],
@@ -171,6 +176,7 @@ class CRCP:
                                 'seller_utility': sum(self.seller_utilities.values()),
                                 'lp_utility': sum(self.lp_utilities.values())}
         self.diagnostics = {'ledger': self.ledger.records(), 'routing': self.router.routes,
+                            'pool_exposure': exposure, 'lp_positions': self.lp_positions,
                             'buyer_rejections': self.router.rejections, 'seller_rejections': self.rejected_sellers,
                             'settlement': [row for row in self.settlements if row['time'] == slot.time],
                             'utility_adjustments': self.utility_adjustments,
