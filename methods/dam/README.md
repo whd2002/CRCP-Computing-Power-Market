@@ -21,3 +21,11 @@ The contract-book API also represents buyer absence penalties, but the ordinary 
 ## Inputs and outputs
 
 Optional pair bids use `(buyer_id, seller_id)` keys in Python or `buyer|seller` keys in JSON. The scenario count, attendance and availability probabilities, risk thresholds, quantity quantum, and compensation rate are configurable. `--audit` exports overbooking candidates, expected risks/welfare, reservation status, excluded contracts, compensation transfers, and residual utility adjustments.
+
+## Capacity selection and price-search detail
+
+`selection.py` combines conservative quantity discretization with a Pareto-frontier 0–1 allocation routine. A state is removed only if another uses no more grid capacity and supplies at least as much value. Reports retain selected real quantity, reserved grid quantity, unused capacity, frontier size, and allocation value, exposing discretization and search costs.
+
+Buyer critical-price searches respect pair bids, budgets, and local cloud caps. Their winning predicate retains the selected seller, rather than treating a switch of counterparty as the same contract. Final lower/upper search bounds and iteration counts are recorded. These searches remain independent adaptations; a binary search alone does not establish allocation monotonicity or truthfulness.
+
+Each report identifies its GPU class and reservation-rate or backup context, distinguishing candidate allocations from contracts selected for actual execution.
