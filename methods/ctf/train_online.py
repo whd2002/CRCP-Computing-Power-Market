@@ -1,5 +1,6 @@
 import argparse
 import csv
+import json
 from dataclasses import asdict
 from pathlib import Path
 import numpy as np
@@ -24,6 +25,7 @@ def main():
     parser.add_argument('--device', default='cpu')
     parser.add_argument('--exploration', type=float, default=0.1)
     parser.add_argument('--resume')
+    parser.add_argument('--training-config', help='JSON object of LearningConfig fields')
     args = parser.parse_args()
     random = np.random.default_rng(args.seed)
     torch.manual_seed(args.seed)
@@ -31,10 +33,11 @@ def main():
     with np.load(args.trace, allow_pickle=False) as archive:
         environment = TraceContractEnvironment(archive['states'], archive['probabilities'], archive['unit_cost'],
                                                archive['capacity'], configuration)
-    agent = DiffGANTD3(6, 2 * len(args.types), args.device)
+    saved = torch.load(args.resume, map_location=args.device, weights_only=True) if args.resume else None
+    learning = json.loads(Path(args.training_config).read_text()) if args.training_config else (saved or {}).get('learning_configuration')
+    agent = DiffGANTD3(6, 2 * len(args.types), args.device, configuration=learning)
     replay = ReplayBuffer(args.capacity, 6, 2 * len(args.types), args.seed)
     if args.resume:
-        saved = torch.load(args.resume, map_location=args.device, weights_only=True)
         if saved.get('contract_mode') != 'envelope' or saved.get('types') != args.types:
             raise ValueError('Resume checkpoint uses incompatible contract semantics')
         agent.restore(saved)
