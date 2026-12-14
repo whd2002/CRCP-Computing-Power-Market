@@ -1,19 +1,21 @@
 from time import perf_counter
 from market.model import direct_trade, external_trade
 from .game import PricingGame, BestResponseSolver, GameConfig
+from .response import provider_market_report
 
 
 class GTA:
     """Finite-grid noncooperative price competition adapted to the common market."""
 
     def __init__(self, grid_size=21, max_rounds=30, tolerance=1e-5, refinement_levels=2,
-                 damping=1.0, seed=2026, warm_start=False):
+                 damping=1.0, seed=2026, warm_start=False, score_breakpoints=True, randomized_updates=False):
         self.grid_size = grid_size
         self.max_rounds = max_rounds
         self.tolerance = tolerance
         self.price_log = []
         self.config = GameConfig(grid_size=grid_size, max_rounds=max_rounds, price_tolerance=tolerance,
-                                 refinement_levels=refinement_levels, damping=damping, seed=seed)
+                                 refinement_levels=refinement_levels, damping=damping, seed=seed,
+                                 score_breakpoints=score_breakpoints, randomized_updates=randomized_updates)
         self.warm_start = warm_start
         self.previous_prices = {}
 
@@ -31,6 +33,8 @@ class GTA:
         self.pricing_ms = (perf_counter() - start) * 1000
         assignment, volumes = game.allocate(prices)
         self.diagnostics = {'best_response_rounds': solver.history,
+                            'response_search': [dict(row, time=slot.time) for row in solver.responses.values()],
+                            'market_allocation': provider_market_report(game, prices, assignment, volumes),
                             'provider_outcomes': [{'time': slot.time, 'seller': identity, 'price': price,
                                                    'volume': volumes.get(identity, 0.0),
                                                    'sampled_regret': solver.regrets[identity],
