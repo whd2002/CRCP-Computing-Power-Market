@@ -64,3 +64,17 @@ The source PDF does not include raw CSV traces, LP histories, historical normali
 ## CTF training archive
 
 `python -m methods.ctf.trainer --replay data/processed/ctf_replay.npz --output checkpoints/ctf.pt` accepts arrays `state[N,6]`, `action[N,2K]`, `reward[N,1]`, `next_state[N,6]`, and `done[N,1]`. States use the feature order in `methods/ctf/mechanism.py`; actions are in [−1,1]. Rewards should be produced by the documented contract objective, with type probabilities and cost supplied by the training dataset. The trainer never manufactures a trained checkpoint without performing the requested training.
+
+## Trace-conditioned CTF experience collection
+
+`python -m methods.ctf.train_online --trace data/processed/ctf_states.npz --output checkpoints/online` collects experience from actual supplied state sequences. Its NPZ arrays are `states[N,6]`, `probabilities[N,K]`, `unit_cost[N]`, and `capacity[N]`. Each type probability row sums to one. The six state features are requested quantity / maximum quantity, available quantity / maximum quantity, lower / upper price, budget / maximum payment, uplink / 120 Mbps, and downlink / 120 Mbps. At least two chronological states are required. The type distribution, provider cost, and available capacity must come from the training split.
+
+The next state is exogenous and taken from the supplied sequence; the environment does not synthesize workload dynamics. It evaluates full contract revenue, expected service cost, IC/IR penalties, and capacity violations. The output contains training diagnostics, a replay archive, and model/target/optimizer checkpoints. No training command has been executed for this release.
+
+## Optional method configuration
+
+Pass `--method-config configs/methods.json` to any figure program. CRCP accepts named LP deposits under `lp_contributions`, keyed as `time:region:gpu`, mapping LP identity to C-Token deposit. These must sum to `pools.csv` liquidity. DAM accepts `pair_bids`, keyed as `buyer|seller`, mapping to CNY/C-Token values; identifiers used in these keys must not contain `|`. CTF accepts `buyer_types`, mapping buyer identity to a positive scalar type. A missing type falls back to the buyer bid as a documented adapter proxy. Checkpoint metadata determines contract decoding and normalization.
+
+## Optional detailed output
+
+`--audit` writes method-specific accounting and decision records alongside the panel tables. Batch numbers identify successive calls in the experiment loop: methods inside scales for Figure 9, methods inside scenarios for Figure 10, and methods inside preference modes for Figure 11. Normal execution does not generate diagnostic images. Ledger records and counterfactual functions are source implementations, not previously executed checks.
