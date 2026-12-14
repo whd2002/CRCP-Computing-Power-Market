@@ -27,6 +27,7 @@ def arguments(description):
     parser.add_argument('--pool-gpu')
     parser.add_argument('--reference', help='JSON of fixed positive normalization constants')
     parser.add_argument('--plot', action='store_true', help='Explicitly opt into generating new figures')
+    parser.add_argument('--plot-time', type=int, help='Select one hourly slot for Figure 10 plotting')
     return parser.parse_args()
 
 
@@ -76,7 +77,10 @@ def run(slots, name, args):
         if not hasattr(args, '_audit_batches'):
             args._audit_batches = []
         args._audit_batches.append((name, audit))
-    return transaction_table, pd.DataFrame(slot_rows), pd.DataFrame(engine.price_log)
+    prices = pd.DataFrame(engine.price_log)
+    if prices.empty:
+        prices = pd.DataFrame(columns=['time', 'trade', 'region', 'gpu', 'price'])
+    return transaction_table, pd.DataFrame(slot_rows), prices
 
 
 def resample(slots, scale, seed):
