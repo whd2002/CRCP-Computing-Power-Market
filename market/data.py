@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 import pandas as pd
 from market.model import Buyer, Seller, Slot
+from market.input_contract import enforce_inputs
 
 
 def load_slots(root):
@@ -11,6 +12,7 @@ def load_slots(root):
     pools = pd.read_csv(root / 'pools.csv')
     links = pd.read_csv(root / 'links.csv', dtype={'buyer': str, 'seller': str})
     normalization = json.loads((root / 'normalization.json').read_text())
+    enforce_inputs(buyers, sellers, pools, links, normalization)
     times = sorted(set(buyers.time) | set(sellers.time))
     for time in times:
         pool_rows = pools[pools.time == time]
