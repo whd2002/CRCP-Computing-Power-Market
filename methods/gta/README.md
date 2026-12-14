@@ -19,3 +19,11 @@ The search combines a uniform bounded grid, each reachable buyer's budget/bid/cl
 The solver records each round's maximum price change, maximum sampled unilateral regret, total provider profit, matched-buyer count, and allocation-evaluation count. It distinguishes `sampled_best_response_stationary`, `price_cycle`, and `iteration_limit`. The provider-outcome table contains final price, allocated volume, sampled regret, and termination status. Sampled stationarity does not certify a Nash equilibrium over all real-valued prices.
 
 Use `--method-config configs/methods.json --audit` with a figure entry point to configure and export these details. The module contains no automatic training, simulation, or validation run on import.
+
+## Switching prices and repeated allocations
+
+`response.py` derives prices where a buyer's cost/communication score becomes equal across two providers. The search includes these switching prices and adjacent floating-point values to represent deterministic tie breaking. Affordability thresholds and grid refinements remain candidates. Set `score_breakpoints=false` for an explicit ablation.
+
+A bounded slot-local cache stores exact price-vector allocations and returns copies. Cache hits and actual allocation evaluations are reported separately; cached results are not reused across different slots. Final response reports include searched-price count, current and best sampled profits, and profitable sampled deviations.
+
+Provider market reports distinguish capacity, allocated and unused volume, utilization, revenue, profit, served buyers, and cross-regional volume. These records explain the resulting prices rather than reporting only a scalar price vector.
