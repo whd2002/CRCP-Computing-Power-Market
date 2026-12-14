@@ -1,5 +1,6 @@
 import math
 import numpy as np
+from .selection import capacity_selection
 
 
 def knapsack(buyers, capacity, values, quantum=0.1):
@@ -21,7 +22,7 @@ def knapsack(buyers, capacity, values, quantum=0.1):
     return max(states.values(), key=lambda value: value[0])[1]
 
 
-def members(slot, capacities, bids=None, asks=None, quantum=0.1, pair_bids=None):
+def members(slot, capacities, bids=None, asks=None, quantum=0.1, pair_bids=None, diagnostics=None):
     bids = bids or {buyer.identity: buyer.bid for buyer in slot.buyers}
     asks = asks or {seller.identity: seller.ask for seller in slot.sellers}
     def offered(buyer, seller):
@@ -52,31 +53,50 @@ def members(slot, capacities, bids=None, asks=None, quantum=0.1, pair_bids=None)
                 eligible.append(buyer)
         values = {buyer.identity: (offered(buyer, seller) - asks[seller.identity]) * buyer.quantity
                   for buyer in eligible}
-        selected = knapsack(eligible, capacities[seller.identity], values, quantum)
+        selected, allocation_report = capacity_selection(eligible, capacities[seller.identity], values, quantum)
+        if diagnostics is not None:
+            diagnostics.append(dict(allocation_report, seller=seller.identity, time=slot.time, gpu=seller.gpu,
+                                    eligible_buyers=len(eligible), admitted_buyers=best[1], admitted_sellers=best[2]))
         assignments.update({identity: seller.identity for identity in selected})
     return assignments
 
 
-def critical_prices(slot, capacities, assignment, quantum=0.1, iterations=28, pair_bids=None):
+def critical_prices(slot, capacities, assignment, quantum=0.1, iterations=28, pair_bids=None, diagnostics=None):
+    if iterations < 1:
+        raise ValueError('Critical-price search needs at least one iteration')
     bids = {buyer.identity: buyer.bid for buyer in slot.buyers}
     asks = {seller.identity: seller.ask for seller in slot.sellers}
     payments = {}
     revenues = {}
     for identity, seller_id in assignment.items():
-        lower, upper = asks[seller_id], bids[identity]
+        buyer = next(item for item in slot.buyers if item.identity == identity)
+        upper = min(bids[identity], (pair_bids or {}).get((identity, seller_id), bids[identity]),
+                    buyer.budget / buyer.quantity, slot.bounds[buyer.region, buyer.gpu][1])
+        lower = asks[seller_id]
+        if upper < lower:
+            payments[identity] = upper
+            continue
         trial = bids.copy()
-        for _ in range(iterations):
+        for step in range(iterations):
+            if upper - lower <= 1e-7:
+                break
             middle = (lower + upper) / 2
             trial[identity] = middle
-            if identity in members(slot, capacities, trial, asks, quantum, pair_bids):
+            if members(slot, capacities, trial, asks, quantum, pair_bids).get(identity) == seller_id:
                 upper = middle
             else:
                 lower = middle
         payments[identity] = upper
+        if diagnostics is not None:
+            diagnostics.append({'role': 'buyer', 'identity': identity, 'counterparty': seller_id,
+                                'lower_bound': lower, 'upper_bound': upper, 'price': upper,
+                                'iterations': step + 1, 'time': slot.time})
     for seller_id in set(assignment.values()):
         lower, upper = asks[seller_id], max(bids.values(), default=asks[seller_id])
         trial = asks.copy()
-        for _ in range(iterations):
+        for step in range(iterations):
+            if upper - lower <= 1e-7:
+                break
             middle = (lower + upper) / 2
             trial[seller_id] = middle
             if seller_id in members(slot, capacities, bids, trial, quantum, pair_bids).values():
@@ -84,6 +104,9 @@ def critical_prices(slot, capacities, assignment, quantum=0.1, iterations=28, pa
             else:
                 upper = middle
         revenues[seller_id] = lower
+        if diagnostics is not None:
+            diagnostics.append({'role': 'seller', 'identity': seller_id, 'lower_bound': lower,
+                                'upper_bound': upper, 'price': lower, 'iterations': step + 1, 'time': slot.time})
     return payments, revenues
 
 
