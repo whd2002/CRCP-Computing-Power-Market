@@ -9,10 +9,10 @@
         310,
         174,
         565,
-        337
+        321
       ],
       "file": "fig-01.png",
-      "sha256": "87b642087757c9d30442582b783eb02ab2d675a370b597f863d9f0954a484f03",
+      "sha256": "0ba748688e0df38f6e0ce5d3c6beb7a0759a718549dd880f9997b9d15304aea5",
       "source": "original-paper-crop"
     },
     {
@@ -61,10 +61,10 @@
         47,
         46,
         565,
-        305
+        278
       ],
       "file": "fig-05.png",
-      "sha256": "1dc3800edce14f51a078031b53c1e5bcb622ddc53d707bb1ae2a0b303b0c7dc5",
+      "sha256": "edbdf22f557c5b717e5343550409e379dbc1956a18296485dccafcc808f85489",
       "source": "original-paper-crop"
     },
     {
