@@ -14,4 +14,4 @@ learning = ["torch>=2.2"]
 data = ["scikit-learn>=1.4"]
 
 [tool.setuptools.packages.find]
-include = ["market*", "methods*", "experiments*"]
+include = ["market*", "methods*", "experiments*", "plotting*"]
