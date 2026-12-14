@@ -11,6 +11,9 @@ This directory implements an independent DiffGAN-TD3-style adaptation of Peng et
 | `environment.py` | Chronological trace-conditioned contract decisions, full payments, capacity costs, and constraint penalties. |
 | `replay.py` | Bounded experience storage, minibatch sampling, and explicit NPZ replay import/export. |
 | `train_online.py` | Experience collection, exploration, online policy updates, training logs, and checkpoint management. |
+| `configuration.py` | Explicit architecture, learning-rate, noise, update-frequency, and gradient-limit settings. |
+| `policy.py` | Shared checkpoint compatibility, batched inference, feature construction, and option-level eligibility. |
+| `evaluate.py` | Separate checkpoint evaluation on supplied chronological states without training. |
 
 Install the optional `learning` dependency before later use. Training is explicit:
 
@@ -39,3 +42,17 @@ The environment's next state is exogenous. The actor affects the current contrac
 ## Persistence and diagnostics
 
 Checkpoints include the actor, both critics, all target networks, discriminator, optimizer states, update count, type grid, contract mode, and scaling constants. Resume restores these values; online resume uses fresh replay and random streams and is not claimed to be an exact training continuation. Training logs report reward, losses, worst observed menu violations, and capacity violation. Market inference exports menu feasibility and selected allocation/payment details through `--audit`.
+
+## Configurable learning and shared inference
+
+Both training programs accept `--training-config configs/ctf_training.json`. Checkpoints retain architecture and learning settings, allowing inference to reconstruct the trained network width and diffusion depth. Resume requires matching settings. `last_losses` exposes separate losses, gradient norms, target means, and twin-critic disagreement.
+
+`ContractPolicy` centralizes type ordering, dimensions, decoder, and normalization. Market inference constructs consistent features and processes eligible seller menus in bounded batches. Each menu option is assessed for demand, capacity, seller viability, budget, and type utility. Option rejection reasons and the final choice are included in audit output.
+
+## Separate checkpoint evaluation
+
+```bash
+python -m methods.ctf.evaluate --checkpoint checkpoints/online/latest.pt --trace data/processed/ctf_holdout.npz --output results/ctf_holdout
+```
+
+This optional command evaluates raw/envelope checkpoints, writes per-step outcomes and aggregate reward/revenue/violations, and performs no optimizer updates. The user supplies a genuinely held-out trace; no training/evaluation split is silently created or certified. The command has not been executed.
