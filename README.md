@@ -8,7 +8,7 @@ Hengdi Wang · Yebo Feng · Konglin Zhu · Lin Zhang · Jiahua Xu
 
 [Overview](#research-overview) · [Evaluation](#evaluation-design) · [Results](#results-reported-in-the-paper) · [Repository](#repository-guide) · [Documentation](#documentation) · [中文导读](docs/README.zh-CN.md)
 
-<p align="center"><img src="assets/paper/fig-01.png" width="640" alt="Cross-regional computing power market connecting computing users and regional service providers"></p>
+<p align="center"><img src="assets/paper/fig-01.png" width="600" alt="Cross-regional computing power market connecting computing users and regional service providers"></p>
 
 ## Research overview
 
@@ -36,7 +36,7 @@ This perspective makes market quality more than a question of finding the lowest
 
 CRCP organizes computing services by geographic region and GPU class. Providers offer services through their regional market, while buyers can consider compatible offers across regions. Liquidity providers support market operation and receive a share of the associated returns.
 
-<p align="center"><img src="assets/paper/fig-07.png" width="960" alt="CRCP system overview showing initialization, service transactions, and final settlement"></p>
+<p align="center"><img src="assets/paper/fig-07.png" width="600" alt="CRCP system overview showing initialization, service transactions, and final settlement"></p>
 
 Market operation follows three stages: establishing regional liquidity, processing service purchases, and settling participants' remaining assets. This lifecycle connects service discovery, pricing, and economic accounting within a single framework.
 
