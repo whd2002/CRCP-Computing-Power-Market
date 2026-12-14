@@ -1,0 +1,32 @@
+{
+  "seed": 2026,
+  "regions": 37,
+  "gpu_types": ["H20", "H800", "A10", "A30", "A100", "A800", "L20"],
+  "slots": 168,
+  "slot_hours": 1,
+  "swap_fee": 0.003,
+  "supply_range": [0.5, 28.9],
+  "demand_range": [0.2, 27.1],
+  "alpha_range": [0.7, 1.6],
+  "bandwidth_mhz": [1, 10],
+  "power_watts": [0.2, 1],
+  "coverage_m": [150, 300],
+  "noise_dbm_hz": -174,
+  "wired_mbps": [80, 120],
+  "minimum_up_mbps": [7.4, 53.1],
+  "minimum_down_mbps": [20.6, 104.8],
+  "participant_scales": [0.5, 1.0, 1.5, 2.0],
+  "trade_fractions": [0.2, 0.4, 0.6, 0.8, 1.0],
+  "attack_multipliers": [0.1, 0.5, 1.5, 2.0],
+  "profiles": {"balanced": [1, 1, 1], "money": [1, 0.2, 0.2], "rate": [0.2, 1, 1]},
+  "preference_mixtures": {"rate": [0.2, 0.2, 0.6], "money": [0.2, 0.6, 0.2]},
+  "implementation_defaults_not_in_paper": {
+    "ctf_types": [2.0, 5.0, 10.0],
+    "ctf_max_payment": 1000.0,
+    "dam_attendance": 0.9,
+    "dam_risk_limit": 0.1,
+    "dam_quantum": 0.1,
+    "gta_price_grid": 21,
+    "gta_max_rounds": 30
+  }
+}
