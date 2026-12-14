@@ -264,7 +264,7 @@ Please cite the manuscript when referring to the proposed CRCP mechanism:
 > Hengdi Wang, Yebo Feng, Konglin Zhu, Lin Zhang, and Jiahua Xu.  
 > *Liquidity Provision for Cross-Regional Computing Power Market via Automated Market Makers.*
 
-Machine-readable citation information is available in [CITATION.cff](CITATION.cff). Cite the relevant baseline publications separately when using their implementations. Publication venue and acceptance status for the CRCP manuscript are not inferred from the supplied PDF.
+Machine-readable citation information is available in [CITATION.cff](CITATION.cff). Cite the relevant baseline publications separately when using their implementations.
 
 ## License and attribution
 
