@@ -1,0 +1,6 @@
+{
+  "CRCP": {"fee": 0.003, "beta": 1.1, "tolerance": 0.0},
+  "GTA": {"grid_size": 21, "refinement_levels": 2, "max_rounds": 30, "tolerance": 0.00001, "damping": 1.0, "warm_start": false},
+  "DAM": {"attendance": 0.9, "availability": 1.0, "risk_limit": 0.1, "buyer_risk_limit": 0.1, "scenarios": 128, "quantum": 0.1, "compensation": 0.1},
+  "CTF": {"types": [2.0, 5.0, 10.0], "max_quantity": 28.9, "max_payment": 1000.0, "tolerance": 0.0001}
+}
