@@ -21,18 +21,22 @@ def knapsack(buyers, capacity, values, quantum=0.1):
     return max(states.values(), key=lambda value: value[0])[1]
 
 
-def members(slot, capacities, bids=None, asks=None, quantum=0.1):
+def members(slot, capacities, bids=None, asks=None, quantum=0.1, pair_bids=None):
     bids = bids or {buyer.identity: buyer.bid for buyer in slot.buyers}
     asks = asks or {seller.identity: seller.ask for seller in slot.sellers}
-    buyers = sorted(slot.buyers, key=lambda buyer: (-bids[buyer.identity], buyer.identity))
+    def offered(buyer, seller):
+        return min(bids[buyer.identity], (pair_bids or {}).get((buyer.identity, seller.identity), bids[buyer.identity]))
+    average = {buyer.identity: sum(offered(buyer, seller) for seller in slot.sellers) / max(1, len(slot.sellers))
+               for buyer in slot.buyers}
+    buyers = sorted(slot.buyers, key=lambda buyer: (-average[buyer.identity], buyer.identity))
     sellers = sorted(slot.sellers, key=lambda seller: (asks[seller.identity], seller.identity))
     best = (0, 0, 0)
     for buyer_count in range(1, len(buyers)):
         for seller_count in range(1, len(sellers)):
-            if bids[buyers[buyer_count].identity] < asks[sellers[seller_count].identity]:
+            if average[buyers[buyer_count].identity] < asks[sellers[seller_count].identity]:
                 continue
             boundary = (buyer_count + 1 == len(buyers) or seller_count + 1 == len(sellers)
-                        or bids[buyers[buyer_count + 1].identity] < asks[sellers[seller_count + 1].identity])
+                        or average[buyers[buyer_count + 1].identity] < asks[sellers[seller_count + 1].identity])
             capacity = sum(capacities[seller.identity] for seller in sellers[:seller_count])
             demand = sum(buyer.quantity for buyer in buyers[:buyer_count])
             if boundary and demand <= capacity and buyer_count > best[0]:
@@ -44,16 +48,16 @@ def members(slot, capacities, bids=None, asks=None, quantum=0.1):
             up, down = slot.rates(buyer, seller)
             if (buyer.identity not in assignments and buyer.gpu == seller.gpu
                     and up >= buyer.min_up and down >= buyer.min_down
-                    and bids[buyer.identity] >= asks[seller.identity]):
+                    and offered(buyer, seller) >= max(asks[seller.identity], average[buyer.identity])):
                 eligible.append(buyer)
-        values = {buyer.identity: (bids[buyer.identity] - asks[seller.identity]) * buyer.quantity
+        values = {buyer.identity: (offered(buyer, seller) - asks[seller.identity]) * buyer.quantity
                   for buyer in eligible}
         selected = knapsack(eligible, capacities[seller.identity], values, quantum)
         assignments.update({identity: seller.identity for identity in selected})
     return assignments
 
 
-def critical_prices(slot, capacities, assignment, quantum=0.1, iterations=28):
+def critical_prices(slot, capacities, assignment, quantum=0.1, iterations=28, pair_bids=None):
     bids = {buyer.identity: buyer.bid for buyer in slot.buyers}
     asks = {seller.identity: seller.ask for seller in slot.sellers}
     payments = {}
@@ -64,7 +68,7 @@ def critical_prices(slot, capacities, assignment, quantum=0.1, iterations=28):
         for _ in range(iterations):
             middle = (lower + upper) / 2
             trial[identity] = middle
-            if identity in members(slot, capacities, trial, asks, quantum):
+            if identity in members(slot, capacities, trial, asks, quantum, pair_bids):
                 upper = middle
             else:
                 lower = middle
@@ -75,7 +79,7 @@ def critical_prices(slot, capacities, assignment, quantum=0.1, iterations=28):
         for _ in range(iterations):
             middle = (lower + upper) / 2
             trial[seller_id] = middle
-            if seller_id in members(slot, capacities, bids, trial, quantum).values():
+            if seller_id in members(slot, capacities, bids, trial, quantum, pair_bids).values():
                 lower = middle
             else:
                 upper = middle
