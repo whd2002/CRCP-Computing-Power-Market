@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "crcp-computing-power-market"
+version = "0.1.0"
+description = "Trace-driven research implementation of cross-regional computing power markets"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.26", "pandas>=2.1", "matplotlib>=3.8", "networkx>=3.2"]
+
+[project.optional-dependencies]
+learning = ["torch>=2.2"]
+data = ["scikit-learn>=1.4"]
+
+[tool.setuptools.packages.find]
+include = ["market*", "methods*", "experiments*"]
