@@ -35,6 +35,8 @@ This document maps every original figure to its documentation and all sixteen ex
 | 11(c) | Completion by preference | `fig11_preferences.panel_c_completion` | [Preferences](experiments/fig11-preferences.md) |
 | 11(d) | HHI by preference | `fig11_preferences.panel_d_hhi` | [Preferences](experiments/fig11-preferences.md) |
 
-Module names above are under `experiments/`. Each figure program runs actual mechanism code on supplied data, derives metrics, and exports CSV records. Optional plotting implementations are in [`experiments/plotting.py`](../experiments/plotting.py). No plot code was executed for this release.
+Module names above are under `experiments/`. Each program runs mechanism code on supplied data and exports measurements. Drawing implementations are in [`plotting/`](../plotting/), with separate modules for Figures 8–11. [`experiments/plotting.py`](../experiments/plotting.py) delegates optional plotting to that directory. No plot code was executed.
 
 All eleven original images are in [`assets/paper/`](../assets/paper/). The [manifest](../assets/paper/manifest.json) records PDF page, crop coordinates, and hashes. No illustrative synthetic graph or reconstructed result curve is included.
+
+The four original experimental figures are additionally collected in [`plotting/paper_results/`](../plotting/paper_results/), alongside a partial table of explicitly reported values. These source-paper assets are kept separate from measured CSV inputs expected by the rendering CLI.
