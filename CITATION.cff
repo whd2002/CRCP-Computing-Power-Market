@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "Please cite the CRCP manuscript and the original baseline papers when using this implementation."
+type: software
+title: "CRCP: Cross-Regional Computing Power Market"
+version: 0.1.0
+date-released: 2026-12-14
+authors:
+  - family-names: Wang
+    given-names: Hengdi
+repository-code: "https://github.com/whd2002/CRCP-Computing-Power-Market"
+license: MIT
+preferred-citation:
+  type: unpublished
+  title: "Liquidity Provision for Cross-Regional Computing Power Market via Automated Market Makers"
+  authors:
+    - family-names: Wang
+      given-names: Hengdi
+    - family-names: Feng
+      given-names: Yebo
+    - family-names: Zhu
+      given-names: Konglin
+    - family-names: Zhang
+      given-names: Lin
+    - family-names: Xu
+      given-names: Jiahua
+  notes: "Author-supplied manuscript; publication metadata was not supplied."
