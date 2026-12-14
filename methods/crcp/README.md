@@ -8,6 +8,8 @@ This directory implements concentrated-liquidity market initialization, cross-re
 - `ledger.py`: named-account C/M-Token transfers, opening balances, seller receipts, and conservation residuals.
 - `routing.py`: sparse feasible-route lookup, per-pool quote reuse, rejection explanations, and slippage records.
 - `counterfactual.py`: honest versus altered-report replay, utility externalities, and a deviation sweep API.
+- `execution.py`: immutable quote terms, reserve-version checks, bounded execution, and affordability calculations.
+- `liquidity_analysis.py`: pool capacity/exposure, quoted depth schedules, and individual LP portfolio returns.
 
 ## Market lifecycle
 
@@ -26,5 +28,15 @@ CRCP accepts a mapping `lp_contributions[(time, region, gpu)] = {lp_identity: c_
 ## Detailed outputs
 
 With `--audit`, figure programs export account postings, candidate rejection summaries, selected route details, seller settlement records, and unmatched-seller utility adjustments. Price histories include initialized, seller-submission, and buyer-execution states. Conservation residuals are calculated from real balances when the simulator is later run.
+
+## Quote and execution lifecycle
+
+Pools transition from empty to initialized, trading, settling, and closed states. Liquidity additions are accepted only during initialization. Quotes contain quantity, monetary amount, fee, average price, before/after marginal prices, slippage, and reserve version. Execution rejects stale or altered terms and computes the next reserve state before applying it. Closed pools cannot execute another swap or settle twice.
+
+Quote amounts use algebraically stable expressions rather than subtracting nearly equal large reserve values. Optional budget and slippage limits are exposed by `execution.quote`. `affordable_quantity` computes a budget- and liquidity-limited service amount for analysis; default market matching remains whole-order.
+
+## Liquidity and LP reporting
+
+`pool_exposure` records real/virtual reserves, directional capacity, fees, and location within price bounds. `depth_schedule` returns unexecuted quotes at chosen capacity fractions without changing the pool or drawing a graph. `lp_position` reports named LP deposits, allocations, opportunity-value returns, and utility. Slot diagnostics include exposure before settlement and LP positions afterward.
 
 The [method document](../../docs/method.md) contains original Figures 2–7 and an equation-to-code map. The [implementation notes](../../docs/implementation-notes.md) explain fee segregation and other manuscript ambiguities. No execution or validation is claimed for this release.
