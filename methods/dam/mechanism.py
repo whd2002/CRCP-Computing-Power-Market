@@ -18,19 +18,25 @@ class DAM:
         self.scenarios = scenarios
         self.quantum = quantum
         self.price_log = []
+        self.allocation_report, self.pricing_report = [], []
         self.pair_bids = {tuple(key.split('|', 1)) if isinstance(key, str) else key: value
                           for key, value in (pair_bids or {}).items()}
         self.compensation = compensation
         self.profile = RiskProfile(attendance, availability, risk_limit, buyer_risk_limit, scenarios, seed)
 
-    def clear(self, slot, capacities):
+    def clear(self, slot, capacities, context='unspecified'):
         assignments, payments, revenues = {}, {}, {}
         for gpu in sorted({buyer.gpu for buyer in slot.buyers}):
             group = deepcopy(slot)
             group.buyers = [buyer for buyer in slot.buyers if buyer.gpu == gpu]
             group.sellers = [seller for seller in slot.sellers if seller.gpu == gpu and capacities[seller.identity] > 0]
-            selected = members(group, capacities, quantum=self.quantum, pair_bids=self.pair_bids)
-            buyer_prices, seller_prices = critical_prices(group, capacities, selected, self.quantum, pair_bids=self.pair_bids)
+            allocation_report, pricing_report = [], []
+            selected = members(group, capacities, quantum=self.quantum, pair_bids=self.pair_bids,
+                               diagnostics=allocation_report)
+            buyer_prices, seller_prices = critical_prices(group, capacities, selected, self.quantum,
+                                                          pair_bids=self.pair_bids, diagnostics=pricing_report)
+            self.allocation_report.extend(dict(row, context=context) for row in allocation_report)
+            self.pricing_report.extend(dict(row, context=context, gpu=gpu) for row in pricing_report)
             assignments.update(selected)
             payments.update(buyer_prices)
             revenues.update(seller_prices)
@@ -38,12 +44,13 @@ class DAM:
 
     def run(self, slot):
         start = perf_counter()
+        self.allocation_report, self.pricing_report = [], []
         best = None
         scenario_bank = ScenarioBank(slot, self.profile)
         search_log = []
         for rate in np.linspace(0.0, 1.0, 11):
             capacities = {seller.identity: seller.quantity * (1 + rate) for seller in slot.sellers}
-            assignments, payments, revenues = self.clear(slot, capacities)
+            assignments, payments, revenues = self.clear(slot, capacities, f'reservation_rate_{rate:.2f}')
             risk = scenario_bank.evaluate(assignments, payments, revenues)
             search_log.append(dict(risk, time=slot.time, overbooking_rate=float(rate), reserved=len(assignments)))
             if not risk['feasible']:
@@ -83,7 +90,7 @@ class DAM:
         backup = deepcopy(slot)
         backup.buyers = [buyer for buyer in slot.buyers if buyer.identity not in completed]
         capacities = {seller.identity: seller.remaining for seller in slot.sellers}
-        backup_assignment, backup_payments, backup_revenues = self.clear(backup, capacities)
+        backup_assignment, backup_payments, backup_revenues = self.clear(backup, capacities, 'backup')
         execute(backup.buyers, backup_assignment, backup_payments, backup_revenues, 'backup')
         trades = [completed.get(buyer.identity) or external_trade(slot, buyer, perf_counter()) for buyer in slot.buyers]
         buyer_adjustments, seller_adjustments = book.utility_adjustments()
@@ -100,6 +107,7 @@ class DAM:
                                 'seller_utility': sum(trade.seller_utility for trade in trades)
                                 + sum(row['seller_utility'] for row in self.utility_adjustments)}
         self.diagnostics = {'overbooking_search': search_log, 'reservations': book.records(slot.time),
+                            'capacity_allocation': self.allocation_report, 'critical_price_search': self.pricing_report,
                             'compensation': [dict(row, time=slot.time) for row in book.transfers],
                             'excluded_contracts': [dict(row, time=slot.time) for row in book.excluded],
                             'utility_adjustments': self.utility_adjustments}
