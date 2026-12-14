@@ -1,0 +1,11 @@
+{
+  "provenance": "copied-original-manuscript-figure-crops",
+  "source_manifest": "../../assets/paper/manifest.json",
+  "transformation": "Byte-preserving file copy; no rendering, redrawing, or generated experiment data",
+  "figures": [
+    {"figure": 8, "file": "fig-08.png", "source": "../../assets/paper/fig-08.png", "panels": ["a", "b", "c", "d"]},
+    {"figure": 9, "file": "fig-09.png", "source": "../../assets/paper/fig-09.png", "panels": ["a", "b", "c", "d"]},
+    {"figure": 10, "file": "fig-10.png", "source": "../../assets/paper/fig-10.png", "panels": ["a", "b", "c", "d"]},
+    {"figure": 11, "file": "fig-11.png", "source": "../../assets/paper/fig-11.png", "panels": ["a", "b", "c", "d"]}
+  ]
+}
