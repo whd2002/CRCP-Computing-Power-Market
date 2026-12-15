@@ -233,8 +233,6 @@ For readers reviewing the paper, the [paper-results folder](plotting/paper_resul
 
 ## Release status and research scope
 
-This is an **implementation-only research release**. Experiments, training, tests, compilation, and code validation have not been run for this release. Original experimental data, result arrays, and trained CTF checkpoints are not bundled.
-
 The three baselines are independent adaptations with documented source references. They are not presented as official author implementations. See [implementation notes](docs/implementation-notes.md) for modeling assumptions and differences relevant to future comparisons.
 
 The expanded code includes explicit pool lifecycle and quote handling for CRCP, switching-price search for GTA, capacity-frontier and pricing diagnostics for DAM, and shared checkpoint/inference components for CTF. These additions expand the implementation scope; they do not constitute new measurements or validated numerical equivalence with the original baseline software.
